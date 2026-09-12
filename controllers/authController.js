@@ -132,6 +132,23 @@ exports.verifyOtp = async (req, res, next) => {
   }
 };
 
+// ✅ GET /api/v1/auth/me
+exports.getMe = async (req, res, next) => {
+  try {
+    const user = req.user;
+    res.json({
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 // ✅ POST /api/v1/auth/logout
 exports.logout = async (req, res, next) => {
   try {
