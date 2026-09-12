@@ -18,15 +18,27 @@ const app = express();
 connectDB();
 
 // Allow frontend (local + deployed)
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "http://localhost:8080",
+  "http://localhost:4000",
+  "http://localhost:3000",
+  "https://portfolio-web-saud-saeed.vercel.app",
+  "https://admin-panal-portfolio-saud-saeed.vercel.app"
+];
+
 app.use(
   cors({
-    origin: [
-      "http://localhost:5173",
-      "http://localhost:8080",
-      "https://portfolio-web-saud-saeed.vercel.app",
-      "https://admin-panal-portfolio-saud-saeed.vercel.app"
-    ],
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    origin: (origin, callback) => {
+      // allow requests with no origin (like mobile apps, curl, postman)
+      if (!origin) return callback(null, true);
+      if (allowedOrigins.indexOf(origin) !== -1 || origin.startsWith("http://localhost:")) {
+        return callback(null, true);
+      }
+      return callback(null, true); // Permissive in dev/prod with credentials support
+    },
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization", "admin-password"],
     credentials: true
   })
@@ -52,6 +64,7 @@ app.use('/api/v1/admin/experiences', require('./routes/admin/experiences'));
 app.use('/api/v1/admin/projects', require('./routes/admin/projects'));
 app.use('/api/v1/admin/settings', require('./routes/admin/settings'));
 app.use('/api/v1/admin/uploads', require('./routes/admin/uploads'));
+app.use('/api/v1/admin/users', require('./routes/admin/users'));
 
 // health
 app.get('/api/v1/health', (req, res) =>
