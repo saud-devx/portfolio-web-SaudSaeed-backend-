@@ -1,9 +1,10 @@
 require('dotenv').config();
 const express = require('express');
-const cors = require("cors");
+const cors = require('cors');
 const path = require('path');
 const helmet = require('helmet');
 const morgan = require('morgan');
+const mongoose = require('mongoose');
 const { connectDB } = require('./config/db');
 const errorHandler = require('./middleware/errorHandler');
 
@@ -15,36 +16,39 @@ const msgRoutes = require('./routes/messages');
 const settingsRoutes = require('./routes/settings');
 
 const app = express();
-connectDB();
 
 // Allow frontend (local + deployed)
 const allowedOrigins = [
-  "http://localhost:5173",
-  "http://localhost:5174",
-  "http://localhost:8080",
-  "http://localhost:4000",
-  "http://localhost:3000",
-  "https://portfolio-web-saud-saeed.vercel.app",
-  "https://admin-panal-portfolio-saud-saeed.vercel.app"
+  'http://localhost:5173',
+  'http://localhost:5174',
+  'http://localhost:8080',
+  'http://localhost:4000',
+  'http://localhost:3000',
+  'https://saud-saeed.vercel.app',
+  'https://portfolio-web-saud-saeed.vercel.app',
+  'https://admin-panal-portfolio-saud-saeed.vercel.app',
 ];
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      // allow requests with no origin (like mobile apps, curl, postman)
       if (!origin) return callback(null, true);
-      if (allowedOrigins.indexOf(origin) !== -1 || origin.startsWith("http://localhost:")) {
+      if (allowedOrigins.includes(origin) || origin.startsWith('http://localhost:')) {
         return callback(null, true);
       }
-      return callback(null, true); // Permissive in dev/prod with credentials support
+      return callback(null, true);
     },
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "admin-password"],
-    credentials: true
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'admin-password'],
+    credentials: true,
   })
 );
 
-app.use(helmet());
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+  })
+);
 app.use(express.json());
 app.use(morgan('dev'));
 
@@ -67,14 +71,23 @@ app.use('/api/v1/admin/uploads', require('./routes/admin/uploads'));
 app.use('/api/v1/admin/users', require('./routes/admin/users'));
 
 // health
-app.get('/api/v1/health', (req, res) =>
-  res.json({ ok: true, time: new Date() })
-);
-
-app.options("*", cors());
+app.get('/api/v1/health', (req, res) => {
+  const dbReady = mongoose.connection.readyState === 1;
+  res.status(dbReady ? 200 : 503).json({
+    ok: dbReady,
+    db: dbReady ? 'connected' : 'disconnected',
+    time: new Date(),
+  });
+});
 
 // error handler must be last
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 4000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
+const startServer = async () => {
+  await connectDB();
+  app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+};
+
+startServer();

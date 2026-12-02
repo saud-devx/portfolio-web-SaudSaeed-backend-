@@ -5,11 +5,7 @@ const SettingsSchema = new mongoose.Schema({
   siteTitle: String,
   name: String,
   shortBio: String,
-  socialLinks: {
-    linkedin: String,
-    github: String,
-    twitter: String
-  },
+  socialLinks: mongoose.Schema.Types.Mixed,
   backgroundAudioUrl: String,
   emojis: [String],
   apologyLetter: String,
@@ -27,6 +23,9 @@ const SettingsSchema = new mongoose.Schema({
   hero: {
     greeting: String,
     name: String,
+    tagline: String,
+    location: String,
+    experienceLabel: String,
     roles: [String],
     description: String,
     resumeUrl: String,
@@ -36,12 +35,19 @@ const SettingsSchema = new mongoose.Schema({
   // About configuration
   about: {
     heading: String,
+    subtitle: String,
     description: String,
     profileImage: String,
     stats: [{
       label: String,
       value: String
-    }]
+    }],
+    education: {
+      degree: String,
+      institution: String,
+      period: String,
+      cgpa: String
+    }
   },
 
   // Experience configuration
@@ -54,6 +60,7 @@ const SettingsSchema = new mongoose.Schema({
   skills: [{
     id: String,
     label: String,
+    items: [String],
     skills: [{
       id: String,
       name: String,
@@ -65,6 +72,7 @@ const SettingsSchema = new mongoose.Schema({
   contact: {
     email: String,
     location: String,
+    portfolioUrl: String,
     showForm: { type: Boolean, default: true },
     phoneNumbers: [String]
   }

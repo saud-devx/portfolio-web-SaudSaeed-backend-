@@ -6,8 +6,11 @@ const ExperienceSchema = new mongoose.Schema({
   location: { type: String },
   startDate: { type: Date, required: true },
   endDate: { type: Date }, // null = still working
-  description: { type: String },
+  current: { type: Boolean, default: false },
+  periodLabel: { type: String },
+  description: { type: [String], default: [] },
   technologies: [{ type: String }],
+  sort: { type: Number, default: 0 },
 }, { timestamps: true });
 
 module.exports = mongoose.model('Experience', ExperienceSchema);

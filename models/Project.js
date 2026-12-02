@@ -9,6 +9,7 @@ const ProjectSchema = new mongoose.Schema({
   category: String,
   repoUrl: String,
   liveUrl: String,
+  adminUrl: String,
   images: [{ url: String, alt: String }],
   coverImage: { url: String, alt: String },
   role: String,

@@ -7,8 +7,12 @@ exports.list = async (req, res, next) => {
     const q = { visible: true };
     if (search) q.$text = { $search: search };
     if (tags) q.techStack = { $in: tags.split(',') };
-    const items = await Project.find(q).sort({ order: 1, dateCompleted: -1 })
-      .skip((page-1)*limit).limit(parseInt(limit));
+    const items = await Project.find(q)
+      .sort({ pinned: -1, order: 1, dateCompleted: -1 })
+      .skip((page - 1) * limit)
+      .limit(parseInt(limit))
+      .lean()
+      .maxTimeMS(8000);
     res.json(items);
   } catch (err) { next(err); }
 };

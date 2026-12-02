@@ -4,6 +4,18 @@ const router = express.Router();
 const { authRequired, adminOnly } = require('../../middleware/auth');
 const Project = require('../../models/Project');
 
+router.get('/', authRequired, adminOnly, async (req, res) => {
+  try {
+    const projects = await Project.find()
+      .sort({ pinned: -1, order: 1, createdAt: -1 })
+      .lean()
+      .maxTimeMS(8000);
+    res.json(projects);
+  } catch (err) {
+    res.status(500).json({ message: 'Fetch failed', error: err.message });
+  }
+});
+
 router.post('/', authRequired, adminOnly, async (req, res) => {
   try {
     const p = await Project.create(req.body);

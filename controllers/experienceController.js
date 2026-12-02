@@ -3,7 +3,10 @@ const Experience = require('../models/Experience');
 // GET all
 exports.getExperiences = async (req, res, next) => {
   try {
-    const exps = await Experience.find().sort({ startDate: -1 });
+    const exps = await Experience.find()
+      .sort({ sort: 1, startDate: -1 })
+      .lean()
+      .maxTimeMS(8000);
     res.json(exps);
   } catch (err) {
     next(err);
